@@ -1,0 +1,480 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Love you</title>
+<meta name="claude:search" content="A small tactile love page. Drag the notes and fling them around, peel a heart sticker, tap an I-miss-you counter, pop dew drops, and play four love songs with Spotify players. Warm pink, coral and gold with rain ripples that follow your finger.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap">
+<style>
+:root {
+  --t1: #F4C2C2;
+  --t2: #FFA58C;
+  --t3: #DC143C;
+  --ink: #7a0c25;
+  --card: #FFFFFF;
+  --sh: rgba(220, 20, 60, 0.3);
+  --c: #DC143C;
+  --g: #FFD700;
+  --o: #FF7F50;
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --t1: #4a1020; --t2: #8c2536; --t3: #2a0712;
+    --ink: #ffe3e3; --card: #3a0f1c; --sh: rgba(0, 0, 0, 0.5);
+  }
+}
+:root[data-theme="dark"] {
+  --t1: #4a1020; --t2: #8c2536; --t3: #2a0712;
+  --ink: #ffe3e3; --card: #3a0f1c; --sh: rgba(0, 0, 0, 0.5);
+}
+html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: #F4C2C2 linear-gradient(170deg, var(--t1), var(--t2) 55%, var(--t3)) fixed;
+  color: var(--ink);
+  font-family: Fredoka, ui-rounded, "Segoe UI", system-ui, sans-serif;
+  overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+#bg {
+  position: fixed; inset: 0;
+  width: 100%; height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+main { position: relative; z-index: 1; padding: 0 16px 60px; }
+
+.hero { text-align: center; padding: 11vh 0 8px; }
+h1 {
+  margin: 0;
+  font-size: clamp(3.2rem, 17vw, 6.5rem);
+  line-height: 1;
+  font-weight: 600;
+  color: #fff;
+  text-shadow: 0 3px 0 var(--c), 0 7px 0 rgba(155, 15, 42, 0.6), 0 14px 22px var(--sh);
+  cursor: default;
+  user-select: none;
+}
+h1 i { display: inline-block; font-style: normal; }
+.sub { margin: 18px auto 22px; max-width: 19em; font-size: 1.3rem; font-weight: 500; }
+
+.btn {
+  border: 0; cursor: pointer;
+  font: inherit; font-size: 1.25rem; font-weight: 600;
+  color: #fff;
+  background: var(--c);
+  padding: 14px 24px;
+  border-radius: 999px;
+  box-shadow: 0 6px 0 #9b0f2a, 0 14px 24px var(--sh);
+  transition: transform 0.3s cubic-bezier(.34, 1.56, .64, 1), box-shadow 0.2s;
+  touch-action: manipulation;
+}
+.btn:hover { transform: scale(1.07) rotate(-2deg); }
+.btn:active {
+  transform: translateY(5px) scale(0.94);
+  box-shadow: 0 1px 0 #9b0f2a, 0 4px 8px var(--sh);
+}
+.btn b {
+  display: inline-block; min-width: 2.1em; margin-left: 8px; padding: 1px 10px;
+  border-radius: 99px; background: var(--g); color: var(--ink);
+}
+
+.dews {
+  display: flex; justify-content: center; align-items: flex-end;
+  gap: 14px; margin-top: 30px; min-height: 64px;
+}
+.dew {
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  cursor: pointer; padding: 0; border-radius: 50%;
+  background: radial-gradient(circle at 32% 28%, #fff 0 11%, rgba(255,255,255,.6) 12% 28%, rgba(255,255,255,.2) 60%, rgba(255,127,80,.45));
+  box-shadow: inset -4px -6px 10px rgba(220,20,60,.25), 0 8px 14px var(--sh);
+  transition: transform 0.3s cubic-bezier(.34, 1.56, .64, 1);
+  touch-action: manipulation;
+}
+.dew:hover { transform: scale(1.15) translateY(-4px); }
+
+.table {
+  position: relative;
+  max-width: 560px; height: 440px;
+  margin: 34px auto 0;
+  border-radius: 32px;
+  background: linear-gradient(rgba(255,255,255,.38), rgba(255,255,255,.14));
+  border: 2px dashed rgba(255,255,255,.75);
+  backdrop-filter: blur(2px);
+  overflow: hidden;
+}
+.hint {
+  position: absolute; top: 50%; left: 0; right: 0; margin: 0;
+  text-align: center; font-size: .95rem; opacity: .7; pointer-events: none;
+}
+.note, .sticker {
+  position: absolute; left: 0; top: 0;
+  cursor: grab; touch-action: none;
+  user-select: none; -webkit-user-select: none;
+  will-change: transform;
+}
+.note {
+  width: 132px; height: 112px;
+  padding: 16px 12px 10px;
+  border-radius: 6px 6px 18px 6px;
+  display: flex; align-items: center; justify-content: center;
+  text-align: center; font-size: 1.1rem; font-weight: 500; line-height: 1.2;
+  color: #7a0c25;
+  box-shadow: 0 10px 18px var(--sh);
+}
+.note::before {
+  content: ""; position: absolute; top: -8px; left: 50%;
+  width: 46px; height: 16px; margin-left: -23px;
+  background: rgba(255,255,255,.6); border-radius: 3px;
+  transform: rotate(-3deg);
+}
+.n1 { background: #fff; }
+.n2 { background: #FFD700; }
+.n3 { background: #F4C2C2; }
+
+.sticker { width: 84px; height: 84px; filter: drop-shadow(0 6px 6px rgba(120,10,30,.35)); }
+.sticker svg { width: 100%; height: 100%; display: block; }
+
+.rv {
+  position: absolute; left: 50%; bottom: 14px;
+  width: 150px; height: 120px; margin-left: -75px;
+  border-radius: 22px;
+  background: var(--card);
+  box-shadow: inset 0 0 0 3px var(--g);
+  display: flex; align-items: center; justify-content: center;
+  text-align: center; font-weight: 600; font-size: 1.15rem; line-height: 1.25;
+}
+.rv span {
+  opacity: 0;
+  transform: scale(.4) rotate(-8deg);
+  transition: all .55s cubic-bezier(.34, 1.56, .64, 1);
+}
+.rv.on span { opacity: 1; transform: none; }
+
+h2 {
+  text-align: center; margin: 56px 0 18px;
+  font-size: 1.6rem; color: #fff;
+  text-shadow: 0 2px 0 var(--c), 0 6px 12px var(--sh);
+}
+.songs { max-width: 520px; margin: 0 auto; display: grid; gap: 18px; }
+.song {
+  background: var(--card);
+  padding: 10px 10px 8px;
+  border-radius: 24px;
+  box-shadow: 0 10px 0 rgba(155,15,42,.35), 0 18px 26px var(--sh);
+  transform: rotate(var(--r));
+  transition: transform .4s cubic-bezier(.34, 1.56, .64, 1);
+}
+.song:hover { transform: rotate(0) scale(1.025); }
+.song iframe {
+  display: block; width: 100%; height: 152px;
+  border: 0; border-radius: 14px;
+}
+.song a {
+  display: block; margin-top: 6px; text-align: center;
+  font-size: .85rem; color: var(--ink); opacity: .75;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+<main>
+  <section class="hero">
+    <h1 id="h">I love you</h1>
+    <p class="sub">Can’t wait for the day we’re finally together.</p>
+    <button class="btn" id="miss" type="button">I miss you <b id="n">0</b></button>
+    <div class="dews" id="dews"></div>
+  </section>
+
+  <section class="table" id="table">
+    <p class="hint">Drag the notes.<br>Peel the heart.</p>
+    <div class="rv" id="rv"><span>Together.<br>In person.</span></div>
+    <div class="note n1" id="a">Can’t wait to hug you.</div>
+    <div class="note n2" id="b">Same room, finally.</div>
+    <div class="note n3" id="c">Holding your hand, for real.</div>
+    <div class="sticker" id="st">
+      <svg viewBox="0 0 32 30">
+        <path d="M16 28C2 18 0.5 9.5 5 5c4-4 9.5-2 11 2 1.5-4 7-6 11-2 4.5 4.5 3 13-11 23z" fill="#DC143C" stroke="#FFD700" stroke-width="1.6" stroke-linejoin="round"/>
+        <ellipse cx="9.5" cy="9" rx="3" ry="2" fill="#fff" opacity=".55" transform="rotate(-35 9.5 9)"/>
+      </svg>
+    </div>
+  </section>
+
+  <h2>Songs for you</h2>
+  <section class="songs" id="songs"></section>
+</main>
+
+<script>
+const $ = s => document.querySelector(s);
+const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const SP = "cubic-bezier(.34,1.56,.64,1)";
+
+/* sound */
+let ac;
+function pop(k = 1, f = 520) {
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
+    o.type = "sine";
+    o.frequency.setValueAtTime(f * k, t);
+    o.frequency.exponentialRampToValueAtTime(f * k * 0.35, t + 0.12);
+    g.gain.setValueAtTime(0.1, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
+    o.connect(g); g.connect(ac.destination);
+    o.start(t); o.stop(t + 0.15);
+  } catch (e) {}
+}
+
+/* rain, ripples, hearts */
+const cv = $("#bg"), cx = cv.getContext("2d");
+const COL = ["#F4C2C2", "#DC143C", "#FF7F50", "#FFD700", "#FFFFFF"];
+let W, H, drops = [], rings = [], parts = [], lastM = 0;
+
+function rs() {
+  const d = Math.min(devicePixelRatio || 1, 2);
+  W = innerWidth; H = innerHeight;
+  cv.width = W * d; cv.height = H * d;
+  cx.setTransform(d, 0, 0, d, 0, 0);
+}
+const ring = (x, y, m = 1, c = "#fff") => rings.push({ x, y, r: 2, a: 0.7, m, c });
+function burst(x, y, n, heart) {
+  for (let i = 0; i < n; i++) {
+    const a = Math.random() * 6.283, s = 3 + Math.random() * 6;
+    parts.push({
+      x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 4,
+      l: 1, h: heart, s: 12 + Math.random() * 16,
+      c: COL[(Math.random() * 4) | 0]
+    });
+  }
+}
+addEventListener("pointermove", e => {
+  const t = performance.now();
+  if (t - lastM > 70) {
+    lastM = t;
+    ring(e.clientX, e.clientY, 0.8, Math.random() < 0.4 ? "#FFD700" : "#fff");
+    burst(e.clientX, e.clientY, 1, 0);
+  }
+});
+addEventListener("pointerdown", e => {
+  ring(e.clientX, e.clientY, 1.6, "#FFD700");
+  burst(e.clientX, e.clientY, 4, 0);
+});
+
+/* draggable bodies: drag, fling, bounce, friction */
+const T = $("#table");
+let Z = 5;
+const bodies = [];
+function mk(id, fx, fy, rot) {
+  const el = $(id);
+  const b = { el, fx, fy, rot, x: 0, y: 0, vx: 0, vy: 0, r: rot, s: 1, d: 0, lt: 0 };
+  bodies.push(b);
+  el.onpointerdown = e => {
+    b.d = 1; b.lx = e.clientX; b.ly = e.clientY; b.vx = b.vy = 0;
+    el.setPointerCapture(e.pointerId);
+    el.style.zIndex = ++Z;
+    el.style.cursor = "grabbing";
+    pop(0.7, 380);
+    e.preventDefault();
+  };
+  el.onpointermove = e => {
+    if (!b.d) return;
+    b.vx = e.clientX - b.lx; b.vy = e.clientY - b.ly;
+    b.x += b.vx; b.y += b.vy;
+    b.lx = e.clientX; b.ly = e.clientY;
+    b.lt = performance.now();
+  };
+  el.onpointerup = el.onpointercancel = () => {
+    b.d = 0;
+    el.style.cursor = "grab";
+    if (performance.now() - b.lt > 90) b.vx = b.vy = 0;
+    b.vx = Math.max(-38, Math.min(38, b.vx));
+    b.vy = Math.max(-38, Math.min(38, b.vy));
+    pop(0.5, 300);
+  };
+  return b;
+}
+const bA = mk("#a", 0.06, 0.1, -6);
+const bB = mk("#b", 0.94, 0.16, 5);
+const bC = mk("#c", 0.08, 0.52, 3);
+const st = mk("#st", 0.5, 1, 0);
+let ready = 0;
+
+function fit() {
+  const tw = T.clientWidth, th = T.clientHeight;
+  bodies.forEach(b => {
+    const w = b.el.offsetWidth, h = b.el.offsetHeight;
+    if (!ready) { b.x = b.fx * (tw - w); b.y = b.fy * (th - h); }
+    b.x = Math.max(0, Math.min(tw - w, b.x));
+    b.y = Math.max(0, Math.min(th - h, b.y));
+  });
+  if (!ready) {
+    st.x = st.hx = (tw - st.el.offsetWidth) / 2;
+    st.y = st.hy = th - st.el.offsetHeight - 32;
+    ready = 1;
+  }
+}
+
+function step() {
+  const tw = T.clientWidth, th = T.clientHeight;
+  bodies.forEach(b => {
+    const w = b.el.offsetWidth, h = b.el.offsetHeight, mx = tw - w, my = th - h;
+    if (!b.d) {
+      b.x += b.vx; b.y += b.vy;
+      b.vx *= 0.96; b.vy *= 0.96;
+      if (Math.abs(b.vx) < 0.05) b.vx = 0;
+      if (Math.abs(b.vy) < 0.05) b.vy = 0;
+      if (b.x < 0)  { b.x = 0;  b.vx *= -0.65; if (Math.abs(b.vx) > 4) pop(0.4, 260); }
+      if (b.x > mx) { b.x = mx; b.vx *= -0.65; if (Math.abs(b.vx) > 4) pop(0.4, 260); }
+      if (b.y < 0)  { b.y = 0;  b.vy *= -0.65; }
+      if (b.y > my) { b.y = my; b.vy *= -0.65; }
+    } else {
+      b.x = Math.max(0, Math.min(mx, b.x));
+      b.y = Math.max(0, Math.min(my, b.y));
+    }
+    b.r += ((b.rot + b.vx * 1.3) - b.r) * 0.12;
+    b.s += ((b.d ? 1.12 : 1) - b.s) * 0.22;
+    b.el.style.transform =
+      "translate(" + b.x + "px," + b.y + "px) rotate(" + b.r + "deg) scale(" + b.s + ")";
+  });
+  if (Math.hypot(st.x - st.hx, st.y - st.hy) > 50) $("#rv").classList.add("on");
+}
+
+function frame() {
+  cx.clearRect(0, 0, W, H);
+  if (Math.random() < (RM ? 0.03 : 0.3)) {
+    drops.push({ x: Math.random() * W, y: -20, v: 9 + Math.random() * 7, gy: H * (0.3 + Math.random() * 0.7) });
+  }
+  cx.lineCap = "round"; cx.lineWidth = 1.5;
+  drops = drops.filter(d => {
+    d.y += d.v;
+    cx.globalAlpha = 0.55; cx.strokeStyle = "#fff";
+    cx.beginPath(); cx.moveTo(d.x, d.y - 14); cx.lineTo(d.x, d.y); cx.stroke();
+    if (d.y >= d.gy) { ring(d.x, d.gy, 0.7); return false; }
+    return true;
+  });
+  rings = rings.filter(r => {
+    r.r += 1.6 * r.m + 0.4; r.a -= 0.014;
+    if (r.a <= 0) return false;
+    cx.globalAlpha = r.a; cx.strokeStyle = r.c; cx.lineWidth = 2;
+    cx.beginPath(); cx.ellipse(r.x, r.y, r.r, r.r * 0.38, 0, 0, 6.283); cx.stroke();
+    return true;
+  });
+  parts = parts.filter(p => {
+    p.vy += 0.35; p.x += p.vx; p.y += p.vy;
+    if (p.y > H - 6 && p.vy > 0) { p.y = H - 6; p.vy *= -0.55; p.vx *= 0.8; }
+    p.l -= 0.009;
+    if (p.l <= 0) return false;
+    cx.globalAlpha = Math.min(1, p.l * 1.5); cx.fillStyle = p.c;
+    if (p.h) { cx.font = p.s + "px sans-serif"; cx.fillText("\u2665", p.x, p.y); }
+    else { cx.beginPath(); cx.arc(p.x, p.y, p.s / 5, 0, 6.283); cx.fill(); }
+    return true;
+  });
+  cx.globalAlpha = 1;
+  step();
+  requestAnimationFrame(frame);
+}
+
+/* title letters */
+const h = $("#h");
+h.innerHTML = [..."I love you"].map(c => "<i>" + (c === " " ? "&nbsp;" : c) + "</i>").join("");
+h.querySelectorAll("i").forEach((l, i) => {
+  l.animate(
+    [{ transform: "translateY(-70px) scale(.4)", opacity: 0 }, { transform: "none", opacity: 1 }],
+    { duration: 750, delay: i * 70, easing: SP, fill: "backwards" }
+  );
+});
+h.onpointerover = e => {
+  const l = e.target.closest("i");
+  if (!l || l.a) return;
+  l.a = 1;
+  l.animate(
+    [{ transform: "none" }, { transform: "translateY(-20px) scale(1.3) rotate(-7deg)" }, { transform: "none" }],
+    { duration: 520, easing: SP }
+  ).onfinish = () => (l.a = 0);
+  pop(1.3, 600);
+};
+
+/* miss you counter */
+let n = 0;
+try { n = +localStorage.getItem("miss") || 0; } catch (e) {}
+const nb = $("#n");
+nb.textContent = n;
+$("#miss").onclick = e => {
+  n++;
+  nb.textContent = n;
+  try { localStorage.setItem("miss", n); } catch (_) {}
+  nb.animate(
+    [{ transform: "scale(1)" }, { transform: "scale(1.6) rotate(-8deg)" }, { transform: "scale(1)" }],
+    { duration: 420, easing: SP }
+  );
+  const r = e.currentTarget.getBoundingClientRect();
+  const cx0 = r.left + r.width / 2, cy0 = r.top + r.height / 2;
+  burst(cx0, cy0, 9, 1);
+  ring(cx0, cy0, 2, "#FFD700");
+  pop(1 + (n % 10) * 0.08, 420);
+};
+
+/* dew drops */
+const D = $("#dews");
+[40, 54, 34, 60, 44].forEach(s => {
+  const b = document.createElement("button");
+  b.className = "dew";
+  b.type = "button";
+  b.setAttribute("aria-label", "Pop");
+  b.style.width = b.style.height = s + "px";
+  b.onclick = () => {
+    if (b.p) return;
+    b.p = 1;
+    const r = b.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+    b.animate(
+      [{ transform: "scale(1)" }, { transform: "scale(1.5,.5)" }, { transform: "scale(.2)", opacity: 0 }],
+      { duration: 240, easing: "ease-in", fill: "forwards" }
+    ).onfinish = () => {
+      ring(x, y, 1.4);
+      ring(x, y, 0.8, "#FFD700");
+      burst(x, y, 5, 0);
+      setTimeout(() => {
+        b.getAnimations().forEach(a => a.cancel());
+        b.animate([{ transform: "scale(0)" }, { transform: "scale(1)" }], { duration: 600, easing: SP });
+        b.p = 0;
+      }, 900);
+    };
+    pop(1 + Math.random() * 0.6, 640);
+  };
+  D.appendChild(b);
+});
+
+/* songs */
+const S = [
+  ["1HNkqx9Ahdgi1Ixy2xkKkL", "Photograph"],
+  ["6c35nukL8HBagZ0Qw8laZe", "Better Together"],
+  ["2x1jP9BexWtOKudvuUHbaD", "Home"],
+  ["44AyOl4qVkzS48vBsbNXaC", "Can’t Help Falling in Love"]
+];
+$("#songs").innerHTML = S.map((s, i) =>
+  '<div class="song" style="--r:' + (i % 2 ? 1.1 : -1.1) + 'deg">' +
+    '<iframe src="https://open.spotify.com/embed/track/' + s[0] + '?utm_source=generator" ' +
+      'title="Spotify: ' + s[1] + '" ' +
+      'allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" ' +
+      'loading="lazy" frameborder="0"></iframe>' +
+    '<a href="https://open.spotify.com/track/' + s[0] + '" target="_blank" rel="noopener">Open in Spotify</a>' +
+  '</div>'
+).join("");
+
+addEventListener("resize", () => { rs(); fit(); });
+rs();
+fit();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
